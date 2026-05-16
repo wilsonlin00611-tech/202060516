@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【公民刑法大挑戰】你不要犯法囉</title>
+  <style>
+    /* ==========================================================================
+       視覺風格：帥氣日本偵探動漫風格
+       配色方案：深藍 (#0f172a), 霓虹青 (#22d3ee), 警示紅 (#ef4444), 金色 (#fbbf24)
+       ========================================================================== 
+    */
+    :root {
+      --primary-bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent-cyan: #22d3ee;
+      --accent-gold: #fbbf24;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card-bg);
+      border: 2px solid #334155;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 頂部裝飾 */
+    .app-container::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 5px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold), var(--accent-red));
+    }
+
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font-size: 1.8rem; letter-spacing: 1px; color: var(--text-main); }
+    .tag { font-size: 0.8rem; background: var(--accent-red); color: white; padding: 2px 8px; border-radius: 4px; vertical-align: middle; margin-left: 8px; }
+
+    .stats { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; font-size: 0.9rem; }
+    .stat-box { background: #0f172a; padding: 5px 12px; border-radius: 10px; border: 1px solid #334155; }
+    .stat-val { color: var(--accent-cyan); }
+
+    /* 進度條 */
+    .progress-track { width: 100%; height: 6px; background: #0f172a; border-radius: 10px; margin-bottom: 25px; }
+    .progress-fill { width: 0%; height: 100%; background: var(--accent-cyan); border-radius: 10px; transition: 0.4s; box-shadow: 0 0 10px var(--accent-cyan); }
+
+    /* 題目區 */
+    .q-type { font-size: 0.75rem; color: var(--accent-gold); margin-bottom: 8px; font-weight: bold; text-transform: uppercase; }
+    .q-text { font-size: 1.25rem; line-height: 1.6; margin-bottom: 20px; font-weight: 500; min-height: 80px; }
+
+    /* 選項 */
+    .options { display: grid; gap: 12px; }
+    .opt-btn {
+      background: #334155;
+      border: 2px solid transparent;
+      padding: 16px;
+      border-radius: 12px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+    }
+    .opt-btn:hover { background: #475569; transform: translateX(5px); }
+    .opt-idx { width: 28px; height: 28px; background: #0f172a; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 12px; font-weight: bold; color: var(--accent-cyan); }
+
+    /* 狀態顏色 */
+    .opt-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
+    .opt-btn.wrong { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.2); }
+    .frozen { pointer-events: none; }
+
+    /* 解說區 */
+    .hint-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #0f172a;
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 4px;
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+    .hint-title { color: var(--accent-gold); font-weight: bold; margin-bottom: 5px; font-size: 0.95rem; }
+    .hint-body { font-size: 0.9rem; line-height: 1.5; color: var(--text-dim); }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-cyan);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+    }
+    .next-btn:hover { filter: brightness(1.1); }
+
+    /* 結算 */
+    .result-view { text-align: center; display: none; padding: 20px 0; }
+    .score-circle { width: 150px; height: 150px; border: 8px solid var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; flex-direction: column; }
+    .score-num { font-size: 3rem; font-weight: 900; }
+    .eval-text { font-size: 1.2rem; margin-bottom: 30px; line-height: 1.6; padding: 0 10px; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 480px) {
+      .app-container { padding: 15px; }
+      h1 { font-size: 1.4rem; }
+      .q-text { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div id="quiz-view">
+      <header>
+        <h1>公民刑法大挑戰<span class="tag">你不要犯法囉</span></h1>
+      </header>
+
+      <div class="stats">
+        <div class="stat-box">進度: <span id="q-idx-text" class="stat-val">1/15</span></div>
+        <div class="stat-box">分數: <span id="score-text" class="stat-val">0</span></div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="q-type" id="q-type-label">FOUNDATION</div>
+      <div class="q-text" id="q-body">Loading...</div>
+
+      <div class="options" id="options-wrap"></div>
+
+      <div class="hint-box" id="hint-box">
+        <div class="hint-title">⚖️ 法官線索：</div>
+        <div class="hint-body" id="hint-text"></div>
+      </div>
+
+      <button class="next-btn" id="next-btn">下一題 ➔</button>
+    </div>
+
+    <div id="result-view" class="result-view">
+      <h1 style="margin-bottom: 20px;">調查結束</h1>
+      <div class="score-circle">
+        <div class="score-num" id="final-score">0</div>
+        <div style="font-size: 0.8rem; font-weight: bold;">TOTAL SCORE</div>
+      </div>
+      <div class="eval-text" id="eval-msg"></div>
+      <button class="next-btn" style="display:block; background: white;" onclick="location.reload()">重新挑戰 ↺</button>
+    </div>
+  </div>
+
+  <script>
+    /* 若要更換題目，只需修改此處陣列即可。
+       o: [正確答案, 錯誤1, 錯誤2]
+       a: 永遠設為 0
+    */
+    const easyQuestions = [
+      { q: "在路邊撿到錢包卻故意藏起來不還給失主，會觸犯什麼罪？", o: ["侵占遺失物罪", "竊盜罪", "強盜罪"], a: 0, e: "將非自己持有的遺失物納為己有，觸犯刑法第337條侵占遺失物罪。" },
+      { q: "趁同學不注意時，偷偷拿走他的手機據為己有，觸犯？", o: ["竊盜罪", "侵占罪", "搶奪罪"], a: 0, e: "破壞他人對物品的持有關係並建立自己的持有，為竊盜罪。" },
+      { q: "在網路上公開辱罵他人是「白癡」，這屬於什麼罪？", o: ["公然侮辱罪", "誹謗罪", "恐嚇罪"], a: 0, e: "公然指對不特定人可共見共聞，侮辱指抽象的謾罵，構成公然侮辱。" },
+      { q: "在網路上捏造不實事實損害他人名譽，觸犯？", o: ["誹謗罪", "公然侮辱罪", "偽證罪"], a: 0, e: "指摘或傳述足以毀損他人名譽之具體不實「事實」，構成誹謗罪。" },
+      { q: "未滿幾歲之人的行為「不罰」？", o: ["14 歲", "12 歲", "18 歲"], a: 0, e: "刑法第18條規定，未滿14歲人之行為不罰，為無責任能力人。" },
+      { q: "滿 14 歲但未滿 18 歲犯罪，法律上如何處理？", o: ["得減輕其刑", "完全不罰", "加重其刑"], a: 0, e: "此年齡區間為「限制責任能力人」，依法得減輕其刑。" },
+      { q: "幫朋友藏匿他剛剛偷來的腳踏車，會觸犯什麼罪？", o: ["寄藏贓物罪", "竊盜罪", "毀損罪"], a: 0, e: "明知為贓物而幫忙藏匿，構成贓物罪章之罪。" },
+      { q: "模仿家長的簽名在考卷上，可能觸犯什麼罪？", o: ["偽造私文書罪", "偽造公文書罪", "詐欺罪"], a: 0, e: "未經授權製作他人名義的文書，足以生損害於他人，為偽造私文書。" },
+      { q: "為了好玩，在網路上發布「我要去炸北捷」的訊息，觸犯？", o: ["恐嚇公眾罪", "恐嚇取財罪", "妨害名務罪"], a: 0, e: "以加害生命、身體、財產之事恐嚇公眾，致生危害於公安者，即成罪。" },
+      { q: "看到同學在打架，在旁邊大聲喊「打死他」助陣，可能觸犯？", o: ["在場助勢罪", "傷害罪", "無罪"], a: 0, e: "刑法150條規定，在場助勢之人亦有刑責。" },
+      { q: "拿美工刀故意割破同學的書包，觸犯？", o: ["毀損罪", "竊盜罪", "強盜罪"], a: 0, e: "損壞他人之物或致令不堪可用，為毀損罪。" },
+      { q: "在便利商店趁店員忙碌時抓了糖果不結帳跑掉，觸犯？", o: ["竊盜罪", "搶奪罪", "詐欺罪"], a: 0, e: "趁人不知情移轉財物持有權，為竊盜罪。" },
+      { q: "在路上公然強行奪取他人的金項鍊後逃跑，觸犯？", o: ["搶奪罪", "竊盜罪", "強盜罪"], a: 0, e: "趁人不備公然奪取，為搶奪罪。" },
+      { q: "用藥水迷暈被害人後，拿走其身上所有財物，觸犯？", o: ["強盜罪", "搶奪罪", "竊盜罪"], a: 0, e: "以強暴、藥劑或其他方法至使不能抗拒而取財，為強盜罪。" },
+      { q: "跟同學借了電動遊樂器後，卻不打算還並將其賣掉，觸犯？", o: ["侵占罪", "竊盜罪", "詐欺罪"], a: 0, e: "合法持有他人之物，之後易持有為所有，為侵占罪。" },
+      { q: "在 LINE 群組散布同學未經同意的私密照片，觸犯？", o: ["妨害性隱私罪", "公然侮辱罪", "竊盜罪"], a: 0, e: "未經同意散布性影像，觸犯刑法第319-3條。" },
+      { q: "無故輸入他人密碼登入其 FB 並更改密碼，觸犯？", o: ["妨害電腦使用罪", "妨害秘密罪", "詐欺罪"], a: 0, e: "無故入侵他人電腦或變更電磁紀錄，構成此罪。" },
+      { q: "在法院當證人時故意說謊，會觸犯？", o: ["偽證罪", "誣告罪", "妨害名譽罪"], a: 0, e: "依法具結後虛偽陳述，為偽證罪。" },
+      { q: "打球不小心撞傷人，雖然不是故意的，但可能構成？", o: ["過失傷害罪", "普通傷害罪", "無罪"], a: 0, e: "雖然沒有故意，但有過失導致他人受傷，仍有刑責。" },
+      { q: "把同學鎖在教室廁所裡不讓出來，觸犯？", o: ["私行拘禁罪", "強制罪", "恐嚇罪"], a: 0, e: "剝奪他人行動自由，構成妨害自由罪章。" },
+      { q: "看到警察正在執法，卻推擠警察阻撓，觸犯？", o: ["妨害公務罪", "公然侮辱罪", "毀損罪"], a: 0, e: "對依法執行職務之公務員施強暴脅迫，為妨害公務。" },
+      { q: "故意對著同學吐口水，造成對方感到極大屈辱，觸犯？", o: ["公然侮辱罪", "傷害罪", "恐嚇罪"], a: 0, e: "以輕蔑行為侮辱他人人格，成罪。" },
+      { q: "把別人不要的腳踏車撿回家修理後自己騎，會犯罪嗎？", o: ["視情況，若非廢棄物則構成侵占遺失物", "完全沒事", "竊盜罪"], a: 0, e: "若物品非真正無主廢棄物，仍屬他人之物。" },
+      { q: "跟同學一起去詐騙他人，負責當提款車手，觸犯？", o: ["加重詐欺罪", "竊盜罪", "侵占罪"], a: 0, e: "三人以上或以電信通訊詐騙，為加重詐欺。" },
+      { q: "在路邊塗鴉牆壁，造成所有權人損害，觸犯？", o: ["毀損罪", "竊盜罪", "公然侮辱罪"], a: 0, e: "致令他人之物不堪可用或外觀受損，屬毀損。" },
+      { q: "威脅同學：「不給我錢就打死你」，觸犯？", o: ["恐嚇取財罪", "強盜罪", "詐欺罪"], a: 0, e: "以不法手段恐嚇他人交付財物。" },
+      { q: "偽造假的准考證參加考試，觸犯？", o: ["偽造文書罪", "詐欺罪", "妨害公務罪"], a: 0, e: "偽造足以表示身分或權利之文書。" },
+      { q: "為了領取獎金而故意向警察誣告某人犯罪，觸犯？", o: ["誣告罪", "偽證罪", "詐欺罪"], a: 0, e: "意圖使他人受刑事處分而誣告，成罪。" },
+      { q: "偷拍別人的私密信件內容，觸犯？", o: ["妨害秘密罪", "竊盜罪", "侵占罪"], a: 0, e: "無故窺視、錄影他人非公開活動或信件。" },
+      { q: "在便利商店買東西，故意拿假鈔找零，觸犯？", o: ["行使偽造貨幣罪與詐欺罪", "竊盜罪", "侵占罪"], a: 0, e: "明知偽鈔而行使，情節嚴重。" },
+      { q: "刑法中所謂「告訴乃論」是指什麼？", o: ["被害人要提告，檢察官才能起訴", "警察可以直接逮捕", "不能撤回"], a: 0, e: "如普通傷害、公然侮辱等，須有告訴人才處理。" },
+      { q: "用手機偷拍同學上廁所，觸犯？", o: ["妨害秘密罪", "公然侮辱罪", "妨害風化罪"], a: 0, e: "無故以錄影窺視他人隱私部位。" },
+      { q: "故意把水潑在同學的電腦上導致損壞，觸犯？", o: ["毀損罪", "竊盜罪", "侵占罪"], a: 0, e: "故意致令他人之物不堪可用。" },
+      { q: "強迫同學一定要幫你寫作業，不寫就關他教室門，觸犯？", o: ["強制罪", "強盜罪", "恐嚇罪"], a: 0, e: "以強暴、脅迫使人行無義務之事。" },
+      { q: "將撿到的悠遊卡拿去刷卡買東西，觸犯？", o: ["詐欺罪與侵占遺失物罪", "竊盜罪", "無罪"], a: 0, e: "利用他人卡片冒用身分取財。" }
+    ];
+
+    const hardQuestions = [
+      { q: "甲打算殺乙，結果開槍打偏打中旁邊的丙導致丙死，這叫？", o: ["打擊錯誤", "客體錯誤", "意外事件"], a: 0, e: "手段失誤導致結果發生在不同客體，為打擊錯誤。" },
+      { q: "甲想毒死乙，結果乙喝了沒死，這屬於？", o: ["殺人未遂", "普通傷害", "預備犯"], a: 0, e: "已著手實行但未產生結果，為未遂犯。" },
+      { q: "路人甲被惡狗攻擊，抓起路人乙的雨傘擋狗導致雨傘壞掉，這是？", o: ["緊急避難", "正當防衛", "自助行為"], a: 0, e: "面對緊急危難為保護較大利益而損害他人財產。" },
+      { q: "甲被乙無端毆打，甲揮拳反擊讓乙停止攻擊，這是？", o: ["正當防衛", "緊急避難", "強制罪"], a: 0, e: "針對現在不法侵害所為之防衛。" },
+      { q: "甲教唆乙去打丙，甲在刑法上是？", o: ["教唆犯", "幫助犯", "共同正犯"], a: 0, e: "教唆他人使其產生犯罪故意者。" },
+      { q: "甲開車想：「撞死人也無所謂」，這在主觀上是？", o: ["間接故意", "有認識過失", "無認識過失"], a: 0, e: "預見發生但不違背本意，為不確定故意。" },
+      { q: "會計甲私吞公款，這屬於？", o: ["業務侵占罪", "普通侵占罪", "竊盜罪"], a: 0, e: "基於業務持有而侵占。" },
+      { q: "甲對著已死的人開槍以為在殺人，這叫？", o: ["不能未遂", "障礙未遂", "中止未遂"], a: 0, e: "行為不能發生結果且無危險。" },
+      { q: "甲跟乙一起去搶劫，甲把風乙進屋，甲是？", o: ["共同正犯", "幫助犯", "教唆犯"], a: 0, e: "具備共同意向並分擔行為。" },
+      { q: "父母看到小孩快溺死卻故意不救，這叫？", o: ["不作為犯", "過失致死", "無罪"], a: 0, e: "具保證人地位卻不履行義務。" },
+      { q: "甲為了還債，騙乙說有穩賺不賠的股票讓乙匯款，這是？", o: ["詐欺罪", "侵占罪", "竊盜罪"], a: 0, e: "施用詐術使人陷入錯誤而交付財物。" },
+      { q: "甲潛入屋內手摸到珠寶就被抓，這叫？", o: ["竊盜著手未遂", "預備竊盜", "無罪"], a: 0, e: "已進入搜尋財物之階段，屬著手。" },
+      { q: "甲想偷乙錢包，手伸進乙口袋發現乙根本沒帶錢包，這是？", o: ["不能未遂", "中止未遂", "無罪"], a: 0, e: "客觀不能發生結果。" },
+      { q: "甲幫乙把偷來的東西賣給不知情的丙，甲觸犯？", o: ["牙保贓物罪", "詐欺罪", "竊盜共同正犯"], a: 0, e: "媒介不法所得之物。" },
+      { q: "甲知道乙要去殺人，還提供開山刀給乙，甲是？", o: ["幫助犯", "教唆犯", "共同正犯"], a: 0, e: "資以助力使犯罪易於實行者。" }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let shuffledOptions = [];
+
+    function initGame() {
+      // 隨機抽 10 基礎 + 5 進階
+      const sEasy = [...easyQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
+      const sHard = [...hardQuestions].sort(() => Math.random() - 0.5).slice(0, 5);
+      currentQuestions = [...sEasy, ...sHard];
+      
+      currentIndex = 0;
+      score = 0;
+      updateUI();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = currentQuestions[currentIndex];
+      const wrap = document.getElementById('options-wrap');
+      const nextBtn = document.getElementById('next-btn');
+      const hintBox = document.getElementById('hint-box');
+      
+      // Reset UI
+      wrap.innerHTML = '';
+      wrap.classList.remove('frozen');
+      nextBtn.style.display = 'none';
+      hintBox.style.display = 'none';
+      
+      document.getElementById('q-type-label').textContent = currentIndex < 10 ? '◆ LEVEL 1：基礎公民搜查官' : '⚡ LEVEL 2：進階極限法庭';
+      document.getElementById('q-body').textContent = q.q;
+
+      // 洗牌選項
+      shuffledOptions = q.o.map((text, i) => ({ text, isCorrect: i === q.a }))
+                            .sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-idx">${String.fromCharCode(65 + i)}</span> ${opt.text}`;
+        btn.onclick = () => checkAnswer(i, btn);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(idx, btn) {
+      const q = currentQuestions[currentIndex];
+      const wrap = document.getElementById('options-wrap');
+      wrap.classList.add('frozen');
+      
+      const isCorrect = shuffledOptions[idx].isCorrect;
+      
+      if (isCorrect) {
+        btn.classList.add('correct');
+        score += 10;
+      } else {
+        btn.classList.add('wrong');
+        // Show correct one
+        Array.from(wrap.children).forEach((child, i) => {
+          if (shuffledOptions[i].isCorrect) child.classList.add('correct');
+        });
+      }
+
+      // Show Hint
+      const correctChar = String.fromCharCode(65 + shuffledOptions.findIndex(o => o.isCorrect));
+      document.getElementById('hint-text').innerHTML = `正確答案：<strong>(${correctChar}) ${q.o[0]}</strong><br>${q.e}`;
+      document.getElementById('hint-box').style.display = 'block';
+      
+      document.getElementById('next-btn').style.display = 'block';
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('q-idx-text').textContent = `${currentIndex + 1}/15`;
+      document.getElementById('score-text').textContent = score;
+      document.getElementById('progress-fill').style.width = `${((currentIndex + 1) / 15) * 100}%`;
+    }
+
+    document.getElementById('next-btn').onclick = () => {
+      currentIndex++;
+      if (currentIndex < 15) {
+        loadQuestion();
+      } else {
+        showFinal();
+      }
+    };
+
+    function showFinal() {
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('result-view').style.display = 'block';
+      document.getElementById('final-score').textContent = score;
+      
+      let msg = "";
+      if (score >= 130) msg = "🏆 完美破案！你已經掌握大部分觀念。";
+      else if (score >= 90) msg = "表現不錯！再複習幾個觀念，就能更穩。";
+      else msg = "線索還有點混亂，重新挑戰一次，下一輪就能抓到關鍵重點。";
+      document.getElementById('eval-msg').textContent = msg;
+    }
+
+    window.onload = initGame;
+  </script>
+</body>
+</html>
